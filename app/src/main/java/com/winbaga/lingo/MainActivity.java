@@ -1,5 +1,6 @@
 package com.winbaga.lingo;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Insets;
@@ -103,7 +104,8 @@ public class MainActivity extends Activity {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onBackPressed() { goBack(); } // Android 12 and older
+    @SuppressLint("GestureBackNavigation") // Android 13 and newer use the callback registered in onCreate
+    public void onBackPressed() { goBack(); }
 
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
