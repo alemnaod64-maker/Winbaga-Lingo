@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="blue">#1B4F9C</color>
+    <color name="bars">#FFFFFF</color>
+    <bool name="light_bars">true</bool>
+    <style name="AppTheme" parent="android:Theme.DeviceDefault.DayNight.NoActionBar">
+        <item name="android:colorAccent">@color/blue</item>
+        <item name="android:windowBackground">@color/bars</item>
+        <item name="android:statusBarColor">@color/bars</item>
+        <item name="android:navigationBarColor">@color/bars</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+    </style>
+</resources>

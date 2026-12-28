@@ -1,0 +1,10 @@
+/* Small synthesised sounds: a krar-like pluck on a pentatonic scale, and a kebero-like drum. No sound files. */
+const Snd = (() => {
+  let ctx = null, on = true, beat = 0; const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+  const ready = () => { if (!on) return null; try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } };
+  const pluck = (n, at = 0, v = .16) => { const c = ready(); if (!c) return; const t = c.currentTime + at, f = 294 * 2 ** (n / 12); for (const [type, m, g] of [['triangle', 1, 1], ['sawtooth', 1.003, .22], ['sine', 2, .3]]) { const o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.value = f * m; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v * g, t + .006); a.gain.exponentialRampToValueAtTime(.0008, t + .55); o.connect(a).connect(c.destination); o.start(t); o.stop(t + .6); } };
+  const drum = (lo, at = 0, v = .3) => { const c = ready(); if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), a = c.createGain(); o.frequency.setValueAtTime(lo ? 150 : 310, t); o.frequency.exponentialRampToValueAtTime(lo ? 55 : 170, t + .12); a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(.001, t + (lo ? .22 : .1)); o.connect(a).connect(c.destination); o.start(t); o.stop(t + .25); };
+  return { set:v => { on = v; if (!v) { clearInterval(beat); beat = 0; } }, ok:k => { const n = Math.min(k, 7); pluck(scale[n]); pluck(scale[n + 2], .09); }, no:() => { pluck(-7, 0, .12); pluck(-9, .13, .12); }, land:() => drum(1, 0, .22), jump:() => drum(0, 0, .08), tap:() => pluck(0, 0, .05),
+    win:() => { [0, 2, 4, 5, 7, 5, 8, 10].forEach((n, i) => pluck(scale[n], i * .11, .15)); [0, .22, .33, .55, .77].forEach((t, i) => drum(i % 2 === 0, t, .2)); },
+    ride:go => { clearInterval(beat); beat = 0; if (go && on) { let i = 0; beat = setInterval(() => { const p = [2, 0, 1, 2, 1, 0][i++ % 6]; if (p) drum(p === 2, 0, p === 2 ? .13 : .06); }, 190); } } };
+})();

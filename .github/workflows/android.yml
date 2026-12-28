@@ -1,0 +1,54 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+
+      - name: Check the lessons
+        run: |
+          for f in app/src/main/assets/www/*.js; do node --check "$f"; done
+          node tests/content.test.js
+
+      - name: Build the test app
+        run: gradle --no-daemon :app:lintDebug :app:assembleDebug
+
+      # Runs only after the upload key has been saved in the repository secrets
+      - name: Build the Google Play file
+        env:
+          KEY: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEY" ]; then echo "No upload key yet: skipping the Google Play file."; exit 0; fi
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          UPLOAD_KEYSTORE_FILE="$RUNNER_TEMP/upload.keystore" gradle --no-daemon :app:bundleRelease
+          rm -f "$RUNNER_TEMP/upload.keystore"
+
+      - name: Collect the files
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/debug/app-debug.apk "out/Winbaga-Lingo-test.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "out/Winbaga-Lingo-play.aab" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with: { name: winbaga-lingo, path: out }
+      - name: Offer the test app for download
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release create "test-${GITHUB_RUN_NUMBER}" out/Winbaga-Lingo-test.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Test app ${GITHUB_RUN_NUMBER}" --notes "Open this page on your Android device and tap Winbaga-Lingo-test.apk to install."

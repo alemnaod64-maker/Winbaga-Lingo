@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' }
+
+def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+def keyFile = System.getenv('UPLOAD_KEYSTORE_FILE')
+
+android {
+    namespace 'com.winbaga.lingo'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.winbaga.lingo'   // permanent once the app is on Google Play
+        minSdk 26
+        targetSdk 36
+        versionCode run
+        versionName "1.0.${run}"
+    }
+
+    signingConfigs {
+        // Shared TEST key, so a new test version installs over the old one and keeps progress.
+        // It is not secret and must never sign the Google Play version.
+        testKey {
+            storeFile file('test.keystore'); storePassword 'winbaga-test'; keyAlias 'test'; keyPassword 'winbaga-test'
+        }
+        if (keyFile) {
+            upload {
+                storeFile file(keyFile); storePassword System.getenv('UPLOAD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('UPLOAD_KEY_ALIAS'); keyPassword System.getenv('UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.test'     // installs beside the Google Play version
+            versionNameSuffix '-test'
+            signingConfig signingConfigs.testKey
+            resValue 'string', 'app_name', 'Winbaga Lingo Test'
+        }
+        release {
+            minifyEnabled false
+            resValue 'string', 'app_name', 'Winbaga Lingo'
+            if (keyFile) signingConfig signingConfigs.upload
+        }
+    }
+
+    buildFeatures { resValues true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.14.0' }
