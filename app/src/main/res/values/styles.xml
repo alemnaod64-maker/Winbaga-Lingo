@@ -3,7 +3,8 @@
     <color name="blue">#1B4F9C</color>
     <color name="bars">#FFFFFF</color>
     <bool name="light_bars">true</bool>
-    <style name="AppTheme" parent="android:Theme.DeviceDefault.DayNight.NoActionBar">
+    <style name="BaseTheme" parent="android:Theme.DeviceDefault.Light.NoActionBar" />
+    <style name="AppTheme" parent="BaseTheme">
         <item name="android:colorAccent">@color/blue</item>
         <item name="android:windowBackground">@color/bars</item>
         <item name="android:statusBarColor">@color/bars</item>
