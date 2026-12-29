@@ -137,6 +137,14 @@ public class MainActivity extends Activity {
 
     /** What the bundled page may call. */
     private final class Bridge {
+        /** Progress is written to the app's own file at once, so switching off the device cannot lose it. */
+        @JavascriptInterface
+        @SuppressLint("ApplySharedPref")
+        public void store(String progress) { getSharedPreferences("lingo", MODE_PRIVATE).edit().putString("progress", progress).commit(); }
+
+        @JavascriptInterface
+        public String load() { return getSharedPreferences("lingo", MODE_PRIVATE).getString("progress", ""); }
+
         @JavascriptInterface
         public boolean hasVoice() { return voice; }
 

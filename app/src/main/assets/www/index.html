@@ -118,18 +118,23 @@ const T = k => UI[k][LG[S.lang]] || UI[k][0], loc = o => o[S.lang] || o.en;
 /* Saved progress: this browser at once, and the learner's private store when signed in */
 const KEY = 'winbaga-lingo-1';
 const fresh = () => ({ v:1, ts:0, on:false, lang:'en', enFirst:0, beans:0, own:['habesha','school',''], look:{ who:'b', fit:'habesha', pet:'' }, best:{}, mute:false, course:'a1', goal:30, xp:0, days:{}, done:{}, gram:{}, clips:{}, miss:{}, stats:{}, cnt:{}, writes:[], verbs:0, perfect:0 });
-let S = fresh(); try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+/* The Android app offers its own safe storage, German voice, speech recognition and touch feedback */
+const NAT = window.WinbagaNative || null;
+/* Two copies on the device (page storage and, on Android, the app's own file): the newer one counts */
+const stored = () => { const all = []; for (const get of [() => localStorage.getItem(KEY), () => NAT?.load?.()]) { try { const v = JSON.parse(get() || 'null'); if (v && typeof v === 'object') all.push(v); } catch {} } return all.sort((a, b) => (b.ts || 0) - (a.ts || 0))[0] || {}; };
+let S = { ...fresh(), ...stored() };
+const bornEmpty = !S.on;
 let dbDoc = null, dbTimer = 0, dbBusy = false, dbAgain = false;
 const flush = async () => { if (!dbDoc) return; if (dbBusy) { dbAgain = true; return; } dbBusy = true; try { await dbDoc.set(JSON.parse(JSON.stringify(S))); } catch {} dbBusy = false; if (dbAgain) { dbAgain = false; flush(); } };
-const save = () => { S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} clearTimeout(dbTimer); dbTimer = setTimeout(flush, 1200); };
-const mergeIn = r => { const n = (r.ts || 0) > S.ts ? { ...fresh(), ...r } : { ...S }, o = n.ts === S.ts ? r : S, mx = k => { const m = { ...(o[k] || {}) }; for (const i in n[k]) m[i] = Math.max(m[i] || 0, n[k][i]); return m; };
+const save = now => { S.ts = Date.now(); S.open = V.sess && !V.sess.end && V.sess.kind !== 'ai' && V.sess.i ? JSON.parse(JSON.stringify({ ...V.sess, ask:0 })) : null; const t = JSON.stringify(S); try { localStorage.setItem(KEY, t); } catch {} try { NAT?.store?.(t); } catch {} clearTimeout(dbTimer); if (now === true) flush(); else dbTimer = setTimeout(flush, 1200); };
+/* Leaving the app or switching off the screen: send what is still waiting */
+const leaving = () => { if (S.on) { clearTimeout(dbTimer); flush(); } }; document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); }); addEventListener('pagehide', leaving);
+const mergeIn = r => { const mine = S, n = (r.ts || 0) > S.ts || (bornEmpty && !dbDoc && r.on) ? { ...fresh(), ...r } : { ...S }, o = n.ts === mine.ts ? r : mine, mx = k => { const m = { ...(o[k] || {}) }; for (const i in n[k]) m[i] = Math.max(m[i] || 0, n[k][i]); return m; };
   const d = { ...(o.done || {}) }; for (const i in n.done) d[i] = { n:Math.max(d[i]?.n || 0, n.done[i].n), best:Math.max(d[i]?.best || 0, n.done[i].best) };
-  S = { ...n, xp:Math.max(n.xp, o.xp || 0), days:mx('days'), gram:mx('gram'), clips:mx('clips'), best:mx('best'), own:[...new Set([...(n.own || []), ...(o.own || [])])], done:d, on:n.on || !!o.on, verbs:Math.max(n.verbs, o.verbs || 0) }; };
+  S = { ...n, xp:Math.max(n.xp, o.xp || 0), days:mx('days'), gram:mx('gram'), clips:mx('clips'), best:mx('best'), own:[...new Set([...(n.own || []), ...(o.own || [])])], done:d, on:n.on || !!o.on, verbs:Math.max(n.verbs, o.verbs || 0), beans:Math.max(n.beans || 0, o.beans || 0), perfect:Math.max(n.perfect || 0, o.perfect || 0) }; };
 
 /* The test version opens in English once; Tigrinya and Amharic stay available as beta */
 const english = () => { if (!S.enFirst) { S.lang = 'en'; S.enFirst = 1; } }; english();
-/* The Android app offers its own German voice, speech recognition and touch feedback */
-const NAT = window.WinbagaNative || null;
 const natVoice = () => { try { return !!NAT?.hasVoice(); } catch { return false; } };
 addEventListener('native-voice', () => refresh());
 
@@ -330,14 +335,14 @@ const mark = (x, ok) => { const st = S.stats[x.cat] || [0,0]; let [r, n] = st; i
   if (!x.key) return; const m = S.miss[x.key];
   if (!ok) { const it = { ...x }; delete it.auto; S.miss[x.key] = { x:x.auto ? { ...it, auto:1 } : it, box:0, due:day() }; const ks = Object.keys(S.miss); if (ks.length > 120) delete S.miss[ks[0]]; }
   else if (m && V.sess.kind === 'review') { m.box++; if (m.box >= 3) delete S.miss[x.key]; else m.due = day(m.box === 1 ? 1 : 4); } };
-const advance = () => { const s = V.sess; s.i++; s.sel = null; s.res = null; s.picked = []; s.txt = ''; s.slip = 0; s.bad = null; if (s.i >= s.items.length) finish(); render(); auto(); scrollTo(0, 0); };
+const advance = () => { const s = V.sess;  s.i++; s.sel = null; s.res = null; s.picked = []; s.txt = ''; s.slip = 0; s.bad = null; if (s.i >= s.items.length) finish(); else save(); render(); auto(); scrollTo(0, 0); };
 const finish = () => { const s = V.sess, pct = Math.round(s.ok / Math.max(1, s.n) * 100), boss = s.kind === 'boss', pass = !boss || pct >= 70, had = BADGES.map(b => b[1]()), before = S.days[day()] || 0; let xp = 0;
   if (s.kind === 'lesson' || boss) { if (pass) { const d = S.done[s.id] || { n:0, best:0 }; xp = Math.max(1, Math.round((boss ? 40 : 15) * factor(d.n))); S.done[s.id] = { n:d.n + 1, best:Math.max(d.best, pct) }; bump('lesson'); if (pct === 100) { S.perfect++; bump('perfect'); } } }
   else if (s.kind === 'review') { xp = cnt('review') < 3 ? 5 : 1; bump('review'); }
   else if (s.kind === 'grammar') { const k = 'g' + s.id; xp = Math.max(1, Math.round(10 * factor(cnt(k)))); bump(k); S.gram[s.id] = Math.max(S.gram[s.id] || 0, pct); }
   else if (s.kind === 'clip') { const k = 'c' + s.id; xp = Math.max(1, Math.round(10 * factor(cnt(k)))); bump(k); S.clips[s.id] = Math.max(S.clips[s.id] || 0, pct); }
   else { xp = Math.max(1, Math.round(8 * factor(cnt(s.kind)))); bump(s.kind); }
-  if (xp) addXp(xp); s.end = { pct, xp, pass, goal:before < S.goal && (S.days[day()] || 0) >= S.goal, badges:BADGES.filter((b, i) => !had[i] && b[1]()).map(b => b[0]) }; if (pass) Snd.win(); save(); };
+  if (xp) addXp(xp); s.end = { pct, xp, pass, goal:before < S.goal && (S.days[day()] || 0) >= S.goal, badges:BADGES.filter((b, i) => !had[i] && b[1]()).map(b => b[0]) }; if (pass) Snd.win(); save(true); };
 const verbDrill = id => { const pool = id ? [VERBS.find(v => v.id === id)] : shuf(VERBS.filter(v => !V.vl || v.lv === V.vl)).slice(0,10), out = [];
   const mk = (v, t, i) => { const a = (t ? v.past : v.pres)[i]; return { k:'type', key:`v:${v.id}${t}${i}`, cat:'verb', pt:`${t ? 'Präteritum' : 'Präsens'} · ${PERS[i]}`, q:v.inf, sub:v[S.lang], a }; };
   const pt = v => ({ k:'type', key:'v:' + v.id + 'p', cat:'verb', pt:'Perfekt: er/sie/es …', q:v.inf, sub:v[S.lang], a:v.perf.replace(/^er /, '') });
@@ -386,7 +391,7 @@ const correct = async () => { const w = WRITING.find(x => x.id === V.wr), t = (V
 
 /* Render and events */
 const render = () => { const full = !!V.sess || !!V.race || !S.on; document.body.classList.toggle('full', full); document.body.classList.toggle('map', !full && V.tab === 'learn' && use3D()); document.documentElement.lang = S.lang;
-  app.innerHTML = !S.on ? vStart() : V.race ? vRace() : V.sess ? vSess() : ({ learn:vLearn, grammar:vGrammar, verbs:vVerbs, practice:vPractice, teacher:vTeacher, me:vMe })[V.tab]();
+  app.innerHTML = V.wait && !S.on ? `<div class="hero">${hero(.1)}<div class="cap"><div><h1>Winbaga Lingo</h1><p role="status">${E('Loading your progress…')}</p></div></div></div>` : !S.on ? vStart() : V.race ? vRace() : V.sess ? vSess() : ({ learn:vLearn, grammar:vGrammar, verbs:vVerbs, practice:vPractice, teacher:vTeacher, me:vMe })[V.tab]();
   if (!full) { $('#nav').innerHTML = TABS.map(t => `<button data-do="tab" data-id="${t}" ${t === V.tab ? 'aria-current="page"' : ''}>${ic(t)}<span>${T(t)}</span></button>`).join(''); $('#sStreak').innerHTML = `<span style="color:var(--red)">${ic('flame')}</span>${streak()}`; $('#sStreak').title = 'Day streak'; $('#sBean').innerHTML = BEAN + (S.beans || 0); $('#sBean').title = E('Coffee beans'); $('#sXp').textContent = S.xp + ' XP'; $('.lines [aria-pressed=true]')?.scrollIntoView({ block:'nearest', inline:'nearest' }); } mount(); };
 const go = t => { Object.assign(V, { tab:t, g:null, vb:null, clip:null, wr:null, sp:null, fb:null, text:false }); render(); scrollTo(0, 0); if (location.hash.slice(1) !== t) { try { history.replaceState(null, '', '#' + t); } catch {} } };
 const keep = f => { const y = scrollY; f(); scrollTo(0, y); };
@@ -404,7 +409,7 @@ const DO = {
   chr:c => { const e = $('#ans'), a = e.selectionStart ?? e.value.length, z = e.selectionEnd ?? a; e.setRangeText(c, a, z, 'end'); e.focus(); V.sess.txt = e.value; },
   ml:id => { V.sess.sel = +id; V.sess.bad = null; render(); }, mr:id => { const s = V.sess, x = s.items[s.i]; if (s.sel === null) return toast(E('Tap a German word first.')); const l = x.l[s.sel]; if (x.pairs[l] === x.r[id]) { s.picked.push(l); s.sel = null; s.bad = null; if (s.picked.length === x.l.length) { const ok = !s.slip; mark(x, ok); if (ok) s.ok++; tally(ok); s.res = { ok:true }; save(); } } else { s.bad = +id; s.slip = 1; } render(); },
   go:() => { const s = V.sess, x = s.items[s.i]; if (x.k === 'intro' || x.k === 'rule' || s.res) advance(); else judge(); },
-  quit:(id, b) => { if (V.sess.i && !V.sess.ask) { V.sess.ask = 1; b.textContent = T('stop'); b.style.cssText = 'color:var(--red);font-weight:700'; setTimeout(() => { if (V.sess) V.sess.ask = 0; }, 4000); return; } V.sess = null; render(); },
+  quit:(id, b) => { if (V.sess.i && !V.sess.ask) { V.sess.ask = 1; b.textContent = T('stop'); b.style.cssText = 'color:var(--red);font-weight:700'; setTimeout(() => { if (V.sess) V.sess.ask = 0; }, 4000); return; } V.sess = null; save(); render(); },
   view:() => { S.list = !S.list; save(); render(); scrollTo(0, 0); }, step:d => { V.pick = pickIdx() + +d; render(); $(`.arr[data-id="${d}"]`)?.focus({ preventScroll:true }); },
   speakp:startSpeak, listen:() => NAT.listen(), nextsp:() => { V.sp.i++; V.sp.res = null; if (V.sp.i >= V.sp.items.length) { const x = Math.max(1, Math.round(V.sp.good * factor(cnt('speak')))); bump('speak'); if (V.sp.good) addXp(x); save(); } render(); },
   race:startRace, unrace:() => { Snd.ride(false); V.race = null; render(); }, lane:n => { V.race.lane = +n; Game.lane(+n); document.querySelectorAll('.keys button').forEach((b, i) => b.setAttribute('aria-pressed', i === +n)); },
@@ -417,15 +422,21 @@ document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id =
 document.addEventListener('keydown', e => { if (V.race && !V.race.over) { const d = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (d) { e.preventDefault(); DO.lane(Math.max(0, Math.min(2, V.race.lane + d))); } return; } if (e.key === 'Enter' && V.sess && !e.target.closest('button,input')) { const b = $('.sess footer .btn'); if (b && !b.disabled) b.click(); } });
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'ans') V.sess.txt = t.value; if (t.id === 'askq') V.askq = t.value; if (t.id === 'draft') { V.draft[V.wr] = t.value; $('#wc').textContent = words(t.value) + ' ' + E('words'); } if (t.id === 'vq') V.vq = t.value; if (t.id === 'vc') V.vc = t.value; if (t.id === 'vl') V.vl = t.value; if (['vq','vc','vl'].includes(t.id)) $('#vlist').innerHTML = verbRows(); });
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.includes(t) && t !== V.tab && !V.sess && !V.race) go(t); });
-window.onAndroidBack = () => { if (V.race) { DO.unrace(); return true; } if (V.sess) { if (V.sess.end) DO.close(); else if (V.sess.ask || !V.sess.i) { V.sess = null; render(); } else { V.sess.ask = 1; toast(E('Press back again to leave the lesson.')); setTimeout(() => { if (V.sess) V.sess.ask = 0; }, 4000); } return true; } if (V.g || V.vb || V.clip || V.wr || V.sp) { go(V.tab); return true; } if (S.on && V.tab !== 'learn') { go('learn'); return true; } return false; };
+window.onAndroidBack = () => { if (V.race) { DO.unrace(); return true; } if (V.sess) { if (V.sess.end) DO.close(); else if (V.sess.ask || !V.sess.i) { V.sess = null; save(); render(); } else { V.sess.ask = 1; toast(E('Press back again to leave the lesson.')); setTimeout(() => { if (V.sess) V.sess.ask = 0; }, 4000); } return true; } if (V.g || V.vb || V.clip || V.wr || V.sp) { go(V.tab); return true; } if (S.on && V.tab !== 'learn') { go('learn'); return true; } return false; };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ V:{ ...V, busy:false, race:null } }));
-const start = d => { if (d?.V) V = { ...V, ...d.V, busy:false, race:null }; Snd.set(!S.mute); if (d?.V) ; else if (TABS.includes(location.hash.slice(1))) V.tab = location.hash.slice(1); render(); };
+const resume = () => { if (V.sess || !S.on || !S.open?.items?.length || !(S.open.i < S.open.items.length)) return; V.sess = { ...S.open, no:(V.no = (V.no || 0) + 1) }; toast(E('Welcome back! Carry on where you stopped.')); };
+const start = d => { if (!d?.V) { resume(); V.wait = !S.on && !!window.claude?.use; } if (d?.V) V = { ...V, ...d.V, busy:false, race:null }; Snd.set(!S.mute); if (d?.V) ; else if (TABS.includes(location.hash.slice(1))) V.tab = location.hash.slice(1); render(); };
 if (hot?.ready) hot.ready(start); else start(hot?.data);
 const use = async n => { try { return await window.claude?.use?.(n) || null; } catch { return null; } };
 const refresh = () => { if (!V.sess && !V.race && !V.busy && !document.activeElement?.closest('input,textarea,select')) render(); };
 use('sample').then(s => { sample = s; refresh(); if (V.tab === 'teacher' || V.wr) document.querySelectorAll('#ask button,[data-do=correct]').forEach(b => b.disabled = !s); });
 use('tts').then(t => { tts = t; refresh(); });
-(async () => { const [db, user] = await Promise.all([use('db'), use('user')]); if (!db || !user) return; try { const id = await user.id(); if (!id) return; const ref = db.doc(`data/users/${id}/progress`), s = await ref.get(); if (s.metadata?.fromCache) return; if (s.exists) { mergeIn(JSON.parse(JSON.stringify(s.data()))); english(); } dbDoc = ref; if (S.on) save(); refresh(); } catch {} })();
+/* Saved progress from the learner's own account. Until it has been read, nothing is written there, and a failed try is repeated. */
+const nowait = () => { if (V.wait) { V.wait = false; render(); } }; setTimeout(nowait, 15000);
+(async () => { const [db, user] = await Promise.all([use('db'), use('user')]), id = db && user && await user.id(); if (!id) return nowait();
+  const ref = db.doc(`data/users/${id}/progress`);
+  for (let n = 0; !dbDoc; n++) { try { const s = await ref.get(); if (!s.metadata?.fromCache || (s.exists && bornEmpty)) { if (s.exists) { mergeIn(JSON.parse(JSON.stringify(s.data()))); english(); V.at = {}; V.pick = null; if (bornEmpty) resume(); } if (!s.metadata?.fromCache) { dbDoc = ref; if (S.on) save(); } V.wait = false; if (s.exists && V.sess) render(); else refresh(); nowait(); } } catch {} if (!dbDoc) await new Promise(r => setTimeout(r, Math.min(30000, 1500 * 2 ** n))); }
+})();
 }
 </script>
 </body></html>

@@ -524,6 +524,8 @@ Try|ፈትን|ሞክር
 One more time|ሓደ ግዜ እንደገና|አንድ ጊዜ እንደገና
 Welcome!|እንቋዕ ብደሓን መጻእካ!|እንኳን ደህና መጣህ!
 Tap Start. Every right answer makes your player jump.|ጀምር ጠውቕ። ነፍሲ ወከፍ ቅኑዕ መልሲ ንተጻዋታይካ የዝልሎ።|ጀምርን ንካ። እያንዳንዱ ትክክለኛ መልስ ተጫዋችህን ያዘልለዋል።
+Loading your progress…|ምዕባለኻ ይጽዓን ኣሎ…|እድገትህ እየተጫነ ነው…
+Welcome back! Carry on where you stopped.|እንቋዕ ደሓን መጻእካ! ካብ ዝገደፍካዮ ቀጽል።|እንኳን ደህና ተመለስክ! ካቆምክበት ቀጥል።
 Press back again to leave the lesson.|ካብ ትምህርቲ ንምውጻእ እንደገና ንድሕሪት ጠውቕ።|ከትምህርቱ ለመውጣት እንደገና ተመለስን ንካ።`.split('\n').map(l => { const [en, ti, am] = l.split('|'); return [en, [ti, am]]; }));
 
 /* Put the translations where the lessons look for them */
