@@ -234,7 +234,9 @@ const buildLesson = id => {
 
 /* Views */
 let V = { tab:'learn', g:null, vb:null, clip:null, wr:null, vq:'', vc:'', vl:'', draft:{}, chat:[], fb:null, sess:null };
-const TABS = ['learn','grammar','verbs','practice','teacher','me'].filter(t => t !== 'teacher' || !NAT);
+/* The AI teacher needs Claude: not in the Android app and not on the public website */
+const NOAI = !!NAT || location.hostname.endsWith('github.io') || window.WEB;
+const TABS = ['learn','grammar','verbs','practice','teacher','me'].filter(t => t !== 'teacher' || !NOAI);
 const streak = () => { let n = 0, i = S.days[day()] ? 0 : -1; while (S.days[day(i)]) { n++; i--; } return n; };
 const lvl = () => Math.floor(Math.sqrt(S.xp / 50)) + 1;
 const cnt = k => S.cnt.d === day() ? S.cnt[k] || 0 : 0, bump = k => { if (S.cnt.d !== day()) S.cnt = { d:day() }; S.cnt[k] = (S.cnt[k] || 0) + 1; };
@@ -287,7 +289,7 @@ const vGrammar = () => {
     <div class="formula">${esc(cellIn(g.f, S.lang))}</div><div class="scroll" style="margin-top:18px"><table><thead><tr>${g.tb[0].map(h => `<th>${esc(cellIn(h, S.lang))}</th>`).join('')}</tr></thead><tbody>${g.tb.slice(1).map(r => `<tr>${r.map((d, i) => `<td>${i ? esc(cellIn(d, S.lang)) : `<b>${esc(cellIn(d, S.lang))}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <section><h2>${E('Examples')}</h2>${gEx(g).map(([d, e]) => `<div class="wordcard">${sayBtn(d)}<div><b>${esc(d)}</b><div class="soft">${esc(e)}</div></div></div>`).join('')}</section>
     <section><h2>${E('Watch out')}</h2><ul>${gNo(g).map(n => `<li>${esc(n)}</li>`).join('')}</ul></section>
-    <div class="row" style="margin-top:26px"><button class="btn" data-do="drillg" data-id="${g.id}">${T('practice')}</button>${NAT ? '' : `<button class="btn alt" data-do="askg" data-id="${g.id}">${T('teacher')}</button>`}</div></div>`; }
+    <div class="row" style="margin-top:26px"><button class="btn" data-do="drillg" data-id="${g.id}">${T('practice')}</button>${NOAI ? '' : `<button class="btn alt" data-do="askg" data-id="${g.id}">${T('teacher')}</button>`}</div></div>`; }
   return `<div class="wrap"><h1>${T('grammar')}</h1><p class="soft">${Object.keys(S.gram).length} / ${GRAMMAR.length}</p><ul class="list">${[...GRAMMAR].sort((a, b) => a.lv.localeCompare(b.lv)).map(g => `<li><button class="item" data-do="topic" data-id="${g.id}"><span class="lv">${g.lv}</span><b>${esc(g.t)}</b><span class="r soft">${S.gram[g.id] != null ? S.gram[g.id] + '%' : ''}</span></button></li>`).join('')}</ul></div>`;
 };
 const CLS = ['regular','irregular','strong','mixed','modal','separable','inseparable','reflexive'], GOV = [['akk','Akkusativ'],['dat','Dativ'],['gen','Genitiv'],['+','with preposition']];
@@ -312,7 +314,7 @@ const vPractice = () => {
   const n = due().length, tot = Object.keys(S.miss).length, rec = weakness();
   return `<div class="wrap"><h1>${T('practice')}</h1><div class="tip row"><div class="grow"><b>${T('review')}</b><p class="soft">${n ? `${n} ${E('ready now')}` : tot ? `${tot} ${E('saved, none due today')}` : E('Mistakes from your lessons will collect here.')}</p></div><button class="btn" data-do="review" ${n ? '' : 'disabled'}>${T('start')}</button></div>${rec && rec.do !== 'review' && rec.id !== 'practice' ? `<div class="tip row"><div class="grow"><b>${T('weak')}</b><p>${esc(rec.txt)}</p></div><button class="btn" data-do="${rec.do}" data-id="${rec.id || ''}">${T('start')}</button></div>` : ''}
   ${G3() ? `<section><h2>${E('Bicycle race')}</h2><p class="soft">${E('Ride through the right gate.')}</p><div class="shop">${[['art','der, die, das'],['mean','Word meanings']].map(([k, n]) => `<button data-do="race" data-id="${k}" style="background:var(--blue);color:#fff">${E(n)}<small style="color:#fff">${E('Best')}: ${S.best[k] || 0}</small></button>`).join('')}</div></section>` : ''}${canListen() ? `<section><h2>Speaking</h2><p class="soft">Say a sentence and see which words were understood.</p><button class="btn" style="margin-top:12px" data-do="speakp">${T('start')}</button></section>` : ''}<section><h2>${T('listen')}</h2><ul class="list">${CLIPS.map(c => `<li><button class="item" data-do="clip" data-id="${c.id}"><span class="lv">${c.level}</span><b>${esc(c.t)}</b><span class="r soft">${S.clips[c.id] != null ? S.clips[c.id] + '%' : ''}</span></button></li>`).join('')}</ul></section>
-  ${NAT ? '' : `<section><h2>${T('write')}</h2><ul class="list">${WRITING.map(w => { const b = S.writes.filter(x => x.id === w.id).map(x => x.score); return `<li><button class="item" data-do="wr" data-id="${w.id}"><span class="lv">${w.level}</span><b>${esc(loc(w.t))}</b><span class="r soft">${b.length ? Math.max(...b) + ' / 100' : ''}</span></button></li>`; }).join('')}</ul></section>`}</div>`;
+  ${NOAI ? '' : `<section><h2>${T('write')}</h2><ul class="list">${WRITING.map(w => { const b = S.writes.filter(x => x.id === w.id).map(x => x.score); return `<li><button class="item" data-do="wr" data-id="${w.id}"><span class="lv">${w.level}</span><b>${esc(loc(w.t))}</b><span class="r soft">${b.length ? Math.max(...b) + ' / 100' : ''}</span></button></li>`; }).join('')}</ul></section>`}</div>`;
 };
 const words = t => t.trim() ? t.trim().split(/\s+/).length : 0;
 const ACTS = [['Explain deeper','Explain your last answer in more depth.'],['More examples','Give me five more examples for the last topic, each with a translation.'],['Explain my mistakes',''],['Test my knowledge','TEST'],['Tigrinya','Explain your last answer again in Tigrinya.'],['Amharic','Explain your last answer again in Amharic.'],['English','Explain your last answer again in English.']];

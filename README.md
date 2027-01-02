@@ -24,3 +24,7 @@ The AI teacher and AI writing correction need a server. They are hidden in this 
 ## The 3D world
 
 The source is in `world3d`. After a change: `cd world3d && npm install && npm run build`, which writes `app/src/main/assets/www/game.js`.
+
+## The website
+
+`docs` is the public page (GitHub Pages, branch main, folder /docs). `docs/play` is a copy of `app/src/main/assets/www`: copy it again after every change.

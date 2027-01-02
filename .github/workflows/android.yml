@@ -23,6 +23,7 @@ jobs:
         run: |
           for f in app/src/main/assets/www/*.js; do node --check "$f"; done
           node tests/content.test.js
+          diff -r app/src/main/assets/www docs/play   # the website plays the same version
 
       - name: Build the test app
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
