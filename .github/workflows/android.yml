@@ -43,12 +43,12 @@ jobs:
       - name: Collect the files
         run: |
           mkdir out
-          cp app/build/outputs/apk/debug/app-debug.apk "out/Winbaga-Lingo-test.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "out/Winbaga-Lingo-play.aab" 2>/dev/null || true
+          cp app/build/outputs/apk/debug/app-debug.apk "out/Winlingo-test.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "out/Winlingo-play.aab" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
-        with: { name: winbaga-lingo, path: out }
+        with: { name: winlingo, path: out }
       - name: Offer the test app for download
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release create "test-${GITHUB_RUN_NUMBER}" out/Winbaga-Lingo-test.apk --prerelease --target "$GITHUB_SHA" \
-            --title "Test app ${GITHUB_RUN_NUMBER}" --notes "Open this page on your Android device and tap Winbaga-Lingo-test.apk to install."
+          gh release create "test-${GITHUB_RUN_NUMBER}" out/Winlingo-test.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Test app ${GITHUB_RUN_NUMBER}" --notes "Open this page on your Android device and tap Winlingo-test.apk to install."

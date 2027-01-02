@@ -1,0 +1,3 @@
+cinema-impero.jpg: photo of Cinema Impero, Asmara, by Sailko, from Wikimedia Commons.
+Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+Changes: cropped and resized. This picture file stays under CC BY-SA 3.0.

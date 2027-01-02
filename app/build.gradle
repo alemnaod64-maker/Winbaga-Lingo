@@ -12,7 +12,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode run
-        versionName "1.0.${run}"
+        versionName "2.0.${run}"
     }
 
     signingConfigs {
@@ -34,11 +34,11 @@ android {
             applicationIdSuffix '.test'     // installs beside the Google Play version
             versionNameSuffix '-test'
             signingConfig signingConfigs.testKey
-            resValue 'string', 'app_name', 'Winbaga Lingo Test'
+            resValue 'string', 'app_name', 'Winlingo Test'
         }
         release {
             minifyEnabled false
-            resValue 'string', 'app_name', 'Winbaga Lingo'
+            resValue 'string', 'app_name', 'Winlingo'
             if (keyFile) signingConfig signingConfigs.upload
         }
     }

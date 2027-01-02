@@ -524,6 +524,19 @@ Try|ፈትን|ሞክር
 One more time|ሓደ ግዜ እንደገና|አንድ ጊዜ እንደገና
 Welcome!|እንቋዕ ብደሓን መጻእካ!|እንኳን ደህና መጣህ!
 Tap Start. Every right answer makes your player jump.|ጀምር ጠውቕ። ነፍሲ ወከፍ ቅኑዕ መልሲ ንተጻዋታይካ የዝልሎ።|ጀምርን ንካ። እያንዳንዱ ትክክለኛ መልስ ተጫዋችህን ያዘልለዋል።
+More time|ዝያዳ ግዜ|ተጨማሪ ጊዜ
+Next question|ቀጻሊ ሕቶ|ቀጣይ ጥያቄ
+Automatic|ባዕሉ ይቕጽል|በራሱ ይቀጥላል
+With a button|ብመልጎም|በአዝራር
+About Winlingo|ብዛዕባ Winlingo|ስለ Winlingo
+Senior software engineer|ላዕለዋይ መሃንድስ ሶፍትዌር|ከፍተኛ የሶፍትዌር መሐንዲስ
+Founder of Winbaga|መስራቲ Winbaga|የWinbaga መሥራች
+Powered by|ብ … ዝተሰርሐ|የተሠራው በ
+Office|ቤት ጽሕፈት|ቢሮ
+Switzerland|ስዊዘርላንድ|ስዊዘርላንድ
+App|ኣፕ|መተግበሪያ
+Credits|ምስጋና|ምስጋና
+Horse|ፈረስ|ፈረስ
 Loading your progress…|ምዕባለኻ ይጽዓን ኣሎ…|እድገትህ እየተጫነ ነው…
 Welcome back! Carry on where you stopped.|እንቋዕ ደሓን መጻእካ! ካብ ዝገደፍካዮ ቀጽል።|እንኳን ደህና ተመለስክ! ካቆምክበት ቀጥል።
 Press back again to leave the lesson.|ካብ ትምህርቲ ንምውጻእ እንደገና ንድሕሪት ጠውቕ።|ከትምህርቱ ለመውጣት እንደገና ተመለስን ንካ።`.split('\n').map(l => { const [en, ti, am] = l.split('|'); return [en, [ti, am]]; }));
