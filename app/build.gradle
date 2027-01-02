@@ -34,7 +34,7 @@ android {
             applicationIdSuffix '.test'     // installs beside the Google Play version
             versionNameSuffix '-test'
             signingConfig signingConfigs.testKey
-            resValue 'string', 'app_name', 'Winlingo Test'
+            resValue 'string', 'app_name', 'Winlingo'
         }
         release {
             minifyEnabled false

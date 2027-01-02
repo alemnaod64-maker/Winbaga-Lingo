@@ -3,7 +3,7 @@
 A game that teaches German to Eritrean and Ethiopian learners: 217 lessons on a 3D map, 18 grammar topics, 125 verbs, conversations, listening, speaking and a bicycle race for *der, die, das*.
 
 ## Get the test app
-Open **Releases** on this page and tap `Winlingo-test.apk` on an Android phone or tablet (Android 8 or newer). A new one appears after every change to `main`. It installs beside the Google Play version and keeps progress between updates.
+Open **Releases** on this page and tap `Winlingo.apk` on an Android phone or tablet (Android 8 or newer). A new one appears after every change to `main`. It installs beside the Google Play version and keeps progress between updates.
 
 ## Where things are
 | Folder | What |
