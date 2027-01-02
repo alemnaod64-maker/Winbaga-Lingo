@@ -535,6 +535,7 @@ Powered by|ብ … ዝተሰርሐ|የተሠራው በ
 Office|ቤት ጽሕፈት|ቢሮ
 Switzerland|ስዊዘርላንድ|ስዊዘርላንድ
 App|ኣፕ|መተግበሪያ
+Email|ኢመይል|ኢሜይል
 Credits|ምስጋና|ምስጋና
 Horse|ፈረስ|ፈረስ
 Loading your progress…|ምዕባለኻ ይጽዓን ኣሎ…|እድገትህ እየተጫነ ነው…

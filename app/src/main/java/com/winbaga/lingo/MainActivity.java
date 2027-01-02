@@ -75,6 +75,11 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                if ("mailto".equals(r.getUrl().getScheme())) { // the contact address on the About page
+                    try { startActivity(new android.content.Intent(android.content.Intent.ACTION_SENDTO, r.getUrl())); }
+                    catch (android.content.ActivityNotFoundException e) { /* no email app: the address stays readable */ }
+                    return true;
+                }
                 return !HOST.equals(r.getUrl().getHost()); // the app opens nothing but its own pages
             }
         });

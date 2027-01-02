@@ -4,6 +4,7 @@
 **Short description (max 80):** Learn German in a 3D game made for the Eritrean and Ethiopian community.
 **Category:** Education
 **Application ID:** com.winbaga.lingo
+**Contact email:** hellowinbaga@gmail.com
 
 **Full description**
 

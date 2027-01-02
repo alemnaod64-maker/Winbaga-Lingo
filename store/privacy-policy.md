@@ -10,6 +10,6 @@ Winlingo does not collect, send or sell personal data. It has no account, no ads
 
 **Children.** The app contains no ads, chat or purchases.
 
-**Contact.** Winbaga: [add a contact email address before publishing]
+**Contact.** Winbaga, Basel, Switzerland: hellowinbaga@gmail.com
 
-Last changed: 28 December 2026
+Last changed: 2 January 2027
